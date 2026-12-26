@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -54,7 +54,7 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    /* Custom Modrinth-style Scrollbar */
+    /* Custom Scrollbar im Modrinth-Stil */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -174,14 +174,14 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-mr-text leading-tight">
             Modrinth Collection Downloader
           </h1>
-          <p class="text-xs text-mr-muted hidden sm:block">Download entire Modrinth collections as a ZIP for your Minecraft version</p>
+          <p class="text-xs text-mr-muted hidden sm:block">Collections direkt als ZIP für deine MC-Version laden</p>
         </div>
       </div>
 
       <!-- API Status Indicator -->
       <div id="api-status" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-mr-card border border-mr-border text-xs font-medium text-mr-muted">
         <span id="api-status-dot" class="w-2 h-2 rounded-full bg-mr-green animate-pulse"></span>
-        <span id="api-status-text">API Ready</span>
+        <span id="api-status-text">API bereit</span>
       </div>
     </div>
   </header>
@@ -197,10 +197,10 @@
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
       <div class="flex-1 text-sm">
-        <p id="error-title" class="font-semibold text-mr-danger">Error</p>
+        <p id="error-title" class="font-semibold text-mr-danger">Fehler</p>
         <p id="error-message" class="text-mr-text/90 mt-0.5"></p>
       </div>
-      <button id="error-close" class="text-mr-muted hover:text-mr-text p-1 rounded-lg transition-colors" aria-label="Close">
+      <button id="error-close" class="text-mr-muted hover:text-mr-text p-1 rounded-lg transition-colors" aria-label="Schließen">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -212,14 +212,14 @@
     <section class="bg-mr-card border border-mr-border rounded-2xl p-5 sm:p-6 shadow-lg shadow-black/20">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-lg font-bold text-mr-text">1. Load Collection</h2>
-          <p class="text-sm text-mr-muted">Paste a Modrinth collection URL or direct collection ID.</p>
+          <h2 class="text-lg font-bold text-mr-text">1. Collection laden</h2>
+          <p class="text-sm text-mr-muted">Füge einen Modrinth-Collection-Link oder die Collection-ID ein.</p>
         </div>
         <button id="load-example-btn" type="button" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-mr-input hover:bg-mr-cardHover text-mr-green border border-mr-border hover:border-mr-green/50 transition-all">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
-          Load Example (CoXkaZRA)
+          Beispiel laden (CoXkaZRA)
         </button>
       </div>
 
@@ -234,7 +234,7 @@
           <input
             id="collection-input"
             type="text"
-            placeholder="https://modrinth.com/collection/CoXkaZRA or CoXkaZRA"
+            placeholder="https://modrinth.com/collection/CoXkaZRA oder CoXkaZRA"
             autocomplete="off"
             class="w-full pl-11 pr-4 py-3 rounded-xl bg-mr-input border border-mr-border text-mr-text placeholder-mr-muted/60 focus:outline-none focus:border-mr-green focus:ring-2 focus:ring-mr-green/20 transition-all text-sm sm:text-base"
           />
@@ -248,7 +248,7 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
           </svg>
-          <span id="fetch-btn-text">Load Collection</span>
+          <span id="fetch-btn-text">Collection suchen</span>
         </button>
       </form>
     </section>
@@ -263,7 +263,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <h2 id="collection-name" class="text-xl sm:text-2xl font-extrabold text-mr-text truncate">Collection Name</h2>
             <span id="collection-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-mr-green/15 text-mr-green border border-mr-green/30">
-              0 Projects
+              0 Projekte
             </span>
           </div>
           <p id="collection-desc" class="text-sm text-mr-muted mt-1 line-clamp-2"></p>
@@ -272,7 +272,7 @@
           </div>
         </div>
         <a id="collection-external-link" href="#" target="_blank" rel="noopener noreferrer" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-mr-input hover:bg-mr-cardHover border border-mr-border text-xs font-semibold text-mr-muted hover:text-mr-text transition-colors shrink-0">
-          View on Modrinth
+          Auf Modrinth öffnen
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
             <polyline points="15 3 21 3 21 9"></polyline>
@@ -286,8 +286,8 @@
     <section class="bg-mr-card border border-mr-border rounded-2xl p-5 sm:p-6 shadow-lg shadow-black/20 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 class="text-lg font-bold text-mr-text">2. Version & Mod Loader</h2>
-          <p class="text-sm text-mr-muted">Choose your Minecraft version and loader to check compatibility.</p>
+          <h2 class="text-lg font-bold text-mr-text">2. Version & Mod-Loader wählen</h2>
+          <p class="text-sm text-mr-muted">Wähle deine Minecraft-Version und deinen Loader für die Kompatibilitätsprüfung.</p>
         </div>
       </div>
 
@@ -295,10 +295,10 @@
         <!-- Minecraft Version Picker -->
         <div class="md:col-span-5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <label for="mc-version-search" class="text-xs font-bold uppercase tracking-wider text-mr-muted">Minecraft Version</label>
+            <label for="mc-version-search" class="text-xs font-bold uppercase tracking-wider text-mr-muted">Minecraft-Version</label>
             <label class="inline-flex items-center gap-2 text-xs text-mr-muted cursor-pointer select-none hover:text-mr-text">
               <input id="include-snapshots" type="checkbox" class="mr-checkbox !w-4 !h-4" />
-              <span>Show snapshots</span>
+              <span>Snapshots anzeigen</span>
             </label>
           </div>
 
@@ -308,11 +308,11 @@
               <input
                 id="mc-version-search"
                 type="text"
-                placeholder="Search version (e.g. 1.21.1)..."
+                placeholder="Version suchen (z.B. 1.21.1)..."
                 autocomplete="off"
                 class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-mr-input border border-mr-border text-mr-text placeholder-mr-muted/60 focus:outline-none focus:border-mr-green focus:ring-2 focus:ring-mr-green/20 text-sm font-medium"
               />
-              <button id="version-dropdown-toggle" type="button" class="absolute inset-y-0 right-0 px-3 flex items-center text-mr-muted hover:text-mr-text" aria-label="Toggle dropdown">
+              <button id="version-dropdown-toggle" type="button" class="absolute inset-y-0 right-0 px-3 flex items-center text-mr-muted hover:text-mr-text" aria-label="Dropdown umschalten">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
@@ -322,12 +322,12 @@
               <!-- Options populated via JS -->
             </div>
           </div>
-          <p class="text-xs text-mr-muted">Selected: <span id="selected-version-label" class="font-semibold text-mr-green">Loading...</span></p>
+          <p class="text-xs text-mr-muted">Ausgewählt: <span id="selected-version-label" class="font-semibold text-mr-green">Wird geladen...</span></p>
         </div>
 
         <!-- Mod Loader Pills -->
         <div class="md:col-span-7 space-y-2.5">
-          <label class="block text-xs font-bold uppercase tracking-wider text-mr-muted">Mod Loader / Platform</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-mr-muted">Mod-Loader / Plattform</label>
           <div id="loader-pills" class="flex flex-wrap gap-2">
             <!-- Loader buttons generated via JS -->
           </div>
@@ -341,8 +341,8 @@
           <input id="opt-dependencies" type="checkbox" checked />
           <div class="mr-toggle-track shrink-0"><div class="mr-toggle-thumb"></div></div>
           <div class="text-xs">
-            <span class="font-semibold text-mr-text block">Include required dependencies</span>
-            <span class="text-mr-muted">Automatically add required mods</span>
+            <span class="font-semibold text-mr-text block">Dependencies mitladen</span>
+            <span class="text-mr-muted">Benötigte Mods automatisch hinzufügen</span>
           </div>
         </label>
 
@@ -351,7 +351,7 @@
           <input id="opt-folders" type="checkbox" checked />
           <div class="mr-toggle-track shrink-0"><div class="mr-toggle-thumb"></div></div>
           <div class="text-xs">
-            <span class="font-semibold text-mr-text block">Organize into folders</span>
+            <span class="font-semibold text-mr-text block">In Ordner sortieren</span>
             <span class="text-mr-muted">mods/, resourcepacks/, shaderpacks/</span>
           </div>
         </label>
@@ -361,8 +361,8 @@
           <input id="opt-stable" type="checkbox" checked />
           <div class="mr-toggle-track shrink-0"><div class="mr-toggle-thumb"></div></div>
           <div class="text-xs">
-            <span class="font-semibold text-mr-text block">Prefer stable releases</span>
-            <span class="text-mr-muted">Falls back to beta/alpha if needed</span>
+            <span class="font-semibold text-mr-text block">Stabile Releases bevorzugen</span>
+            <span class="text-mr-muted">Fallback auf Beta/Alpha falls nötig</span>
           </div>
         </label>
       </div>
@@ -370,7 +370,7 @@
       <!-- Check Versions Button -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <p id="check-hint" class="text-xs text-mr-muted">
-          Changing the version or loader automatically re-checks a loaded collection.
+          Änderungen an Version oder Loader prüfen eine geladene Collection automatisch neu.
         </p>
         <button
           id="check-versions-btn"
@@ -382,7 +382,7 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
           </svg>
-          <span id="check-btn-text">Check Versions</span>
+          <span id="check-btn-text">Versionen prüfen</span>
         </button>
       </div>
     </section>
@@ -392,16 +392,16 @@
       <!-- Header + Summary Counters -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-mr-border pb-4">
         <div>
-          <h2 class="text-lg font-bold text-mr-text">3. Projects & Compatibility</h2>
+          <h2 class="text-lg font-bold text-mr-text">3. Projekte & Kompatibilität</h2>
           <div class="flex flex-wrap items-center gap-2 mt-2">
             <span id="stat-compatible" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-mr-green/15 text-mr-green border border-mr-green/30">
-              0 compatible
+              0 kompatibel
             </span>
             <span id="stat-incompatible" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-mr-danger/15 text-mr-danger border border-mr-danger/30">
-              0 incompatible
+              0 nicht verfügbar
             </span>
             <span id="stat-selected" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-mr-input text-mr-text border border-mr-border">
-              0 selected
+              0 ausgewählt
             </span>
           </div>
         </div>
@@ -418,14 +418,14 @@
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          <span id="download-zip-text">Download ZIP (0)</span>
+          <span id="download-zip-text">Als ZIP herunterladen (0)</span>
         </button>
       </div>
 
       <!-- Download Progress Bar (Visible during ZIP creation) -->
       <div id="download-progress-wrap" class="hidden rounded-xl bg-mr-input border border-mr-border p-4 space-y-2.5 animate-fade-in">
         <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span id="progress-status" class="font-semibold text-mr-text truncate pr-4">Preparing...</span>
+          <span id="progress-status" class="font-semibold text-mr-text truncate pr-4">Vorbereitung...</span>
           <span id="progress-percent" class="font-mono font-bold text-mr-green shrink-0">0%</span>
         </div>
         <div class="w-full h-2.5 bg-mr-bg rounded-full overflow-hidden border border-mr-border/60">
@@ -433,7 +433,7 @@
         </div>
         <div class="flex items-center justify-between text-xs text-mr-muted">
           <span id="progress-file" class="truncate pr-4 font-mono"></span>
-          <span id="progress-meta" class="shrink-0 font-mono">0 / 0 files (0.00 MB)</span>
+          <span id="progress-meta" class="shrink-0 font-mono">0 / 0 Dateien (0.00 MB)</span>
         </div>
       </div>
 
@@ -441,7 +441,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <button id="toggle-all-btn" type="button" class="px-3.5 py-2 rounded-xl bg-mr-input hover:bg-mr-cardHover border border-mr-border text-xs font-semibold text-mr-text transition-colors">
-            Deselect All
+            Alle abwählen
           </button>
           <span id="checking-progress-text" class="hidden text-xs text-mr-green font-medium"></span>
         </div>
@@ -450,7 +450,7 @@
           <input
             id="mod-filter-input"
             type="text"
-            placeholder="Filter projects..."
+            placeholder="In Liste filtern..."
             class="w-full pl-9 pr-3 py-2 rounded-xl bg-mr-input border border-mr-border text-xs text-mr-text placeholder-mr-muted/60 focus:outline-none focus:border-mr-green"
           />
           <svg class="w-4 h-4 text-mr-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -474,7 +474,7 @@
             <polyline points="4 17 10 11 4 5"></polyline>
             <line x1="12" y1="19" x2="20" y2="19"></line>
           </svg>
-          <span class="text-sm font-bold text-mr-text">Activity Log</span>
+          <span class="text-sm font-bold text-mr-text">Aktivitätsprotokoll</span>
           <span id="log-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-mr-input text-mr-muted border border-mr-border">0</span>
         </div>
         <svg id="log-chevron" class="w-4 h-4 text-mr-muted transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -484,7 +484,7 @@
       <div id="log-panel" class="hidden border-t border-mr-border bg-[#111317] p-4">
         <div class="flex justify-end mb-2">
           <button id="log-clear-btn" type="button" class="text-[11px] text-mr-muted hover:text-mr-text px-2 py-1 rounded bg-mr-card border border-mr-border">
-            Clear log
+            Protokoll leeren
           </button>
         </div>
         <div id="log-entries" class="font-mono text-xs space-y-1 max-h-56 overflow-y-auto pr-1">
@@ -498,8 +498,8 @@
   <!-- Footer -->
   <footer class="border-t border-mr-border/70 py-5 mt-8">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mr-muted">
-      <p>Powered by the public <a href="https://docs.modrinth.com" target="_blank" rel="noopener noreferrer" class="text-mr-green hover:underline">Modrinth API</a>. Runs 100% client-side in your browser.</p>
-      <p>Not affiliated with Modrinth or Mojang.</p>
+      <p>Nutzt die öffentliche <a href="https://docs.modrinth.com" target="_blank" rel="noopener noreferrer" class="text-mr-green hover:underline">Modrinth API</a>. Läuft vollständig lokal im Browser.</p>
+      <p>Kein offizielles Modrinth-Produkt.</p>
     </div>
   </footer>
 
@@ -528,7 +528,7 @@
       const PROJECT_TYPE_META = {
         mod: { label: 'Mod', folder: 'mods', needsLoader: true },
         plugin: { label: 'Plugin', folder: 'plugins', needsLoader: true },
-        resourcepack: { label: 'Resource Pack', folder: 'resourcepacks', needsLoader: false },
+        resourcepack: { label: 'Resourcepack', folder: 'resourcepacks', needsLoader: false },
         shader: { label: 'Shader', folder: 'shaderpacks', needsLoader: false },
         datapack: { label: 'Datapack', folder: 'datapacks', needsLoader: false },
         modpack: { label: 'Modpack', folder: 'modpacks', needsLoader: true },
@@ -751,7 +751,7 @@
             if (state.selectedLoader === loader.id) return;
             state.selectedLoader = loader.id;
             renderLoaderPills();
-            log(`Mod loader changed to: ${loader.label}`);
+            log(`Mod-Loader geändert auf: ${loader.label}`);
             if (state.projects.length > 0 && !state.isDownloading) {
               checkAllCompatibility();
             }
@@ -762,7 +762,7 @@
 
       async function loadGameVersions() {
         try {
-          setApiStatus('Loading versions...', 'bg-mr-warn animate-pulse');
+          setApiStatus('Lade Versionen...', 'bg-mr-warn animate-pulse');
           const res = await fetch(`${API_V2}/tag/game_version`);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
@@ -777,11 +777,11 @@
           }
 
           renderVersionDropdown('');
-          setApiStatus('API Ready', 'bg-mr-green');
-          log(`Loaded ${data.length} Minecraft versions from Modrinth.`, 'success');
+          setApiStatus('API bereit', 'bg-mr-green');
+          log(`${data.length} Minecraft-Versionen von Modrinth geladen.`, 'success');
         } catch (err) {
-          setApiStatus('API Error', 'bg-mr-danger');
-          showError('Failed to load versions', 'Could not reach the Modrinth API. Please reload the page.');
+          setApiStatus('API-Fehler', 'bg-mr-danger');
+          showError('Versionen konnten nicht geladen werden', 'Die Modrinth API ist aktuell nicht erreichbar. Bitte lade die Seite neu.');
         }
       }
 
@@ -796,7 +796,7 @@
         el.versionDropdownList.innerHTML = '';
 
         if (filtered.length === 0) {
-          el.versionDropdownList.innerHTML = `<div class="px-3 py-2 text-xs text-mr-muted text-center">No matching versions found</div>`;
+          el.versionDropdownList.innerHTML = `<div class="px-3 py-2 text-xs text-mr-muted text-center">Keine Version gefunden</div>`;
           return;
         }
 
@@ -822,7 +822,7 @@
             el.mcVersionSearch.value = v.version;
             el.versionDropdownList.classList.add('hidden');
             if (changed) {
-              log(`Minecraft version changed to: ${v.version}`);
+              log(`Minecraft-Version geändert auf: ${v.version}`);
               if (state.projects.length > 0 && !state.isDownloading) {
                 checkAllCompatibility();
               }
@@ -839,36 +839,36 @@
         hideError();
         const collectionId = extractCollectionId(rawInput);
         if (!collectionId) {
-          showError('Invalid URL or ID', 'Please enter a valid Modrinth collection URL (e.g. https://modrinth.com/collection/CoXkaZRA) or collection ID.');
+          showError('Ungültiger Link oder ID', 'Bitte gib einen gültigen Modrinth-Collection-Link (z.B. https://modrinth.com/collection/CoXkaZRA) oder eine Collection-ID ein.');
           return;
         }
 
         el.fetchBtn.disabled = true;
         el.fetchSpinner.classList.remove('hidden');
-        el.fetchBtnText.textContent = 'Loading...';
-        setApiStatus('Loading collection...', 'bg-mr-warn animate-pulse');
-        log(`Fetching collection "${collectionId}"...`);
+        el.fetchBtnText.textContent = 'Suche...';
+        setApiStatus('Lade Collection...', 'bg-mr-warn animate-pulse');
+        log(`Rufe Collection "${collectionId}" ab...`);
 
         try {
           const colRes = await fetch(`${API_V3}/collection/${encodeURIComponent(collectionId)}`);
           if (colRes.status === 404) {
-            throw new Error('Collection not found. It may be private or the ID is invalid.');
+            throw new Error('Collection nicht gefunden. Möglicherweise ist sie privat oder die ID ist falsch.');
           }
           if (!colRes.ok) {
-            throw new Error(`Modrinth API error (HTTP ${colRes.status})`);
+            throw new Error(`Modrinth API Fehler (HTTP ${colRes.status})`);
           }
 
           const collection = await colRes.json();
           state.collection = collection;
 
           const projectIds = Array.isArray(collection.projects) ? collection.projects : [];
-          log(`Found collection "${collection.name}" (${projectIds.length} projects).`, 'success');
+          log(`Collection "${collection.name}" gefunden (${projectIds.length} Projekte).`, 'success');
 
           if (projectIds.length === 0) {
             state.projects = [];
             renderCollectionInfo();
             el.resultsSection.classList.add('hidden');
-            showError('Empty Collection', 'This collection does not contain any projects.');
+            showError('Leere Collection', 'Diese Collection enthält leider keine Projekte.');
             return;
           }
 
@@ -878,28 +878,28 @@
             const chunk = projectIds.slice(i, i + 50);
             const idsParam = encodeURIComponent(JSON.stringify(chunk));
             const projRes = await fetch(`${API_V2}/projects?ids=${idsParam}`);
-            if (!projRes.ok) throw new Error(`Failed to fetch project details (HTTP ${projRes.status})`);
+            if (!projRes.ok) throw new Error(`Projektdetails konnten nicht geladen werden (HTTP ${projRes.status})`);
             const chunkProjects = await projRes.json();
             allProjects.push(...chunkProjects);
           }
 
           // Sort projects alphabetically by title
-          allProjects.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'en'));
+          allProjects.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'de'));
           state.projects = allProjects;
 
           renderCollectionInfo();
           el.checkVersionsBtn.disabled = false;
-          setApiStatus('API Ready', 'bg-mr-green');
+          setApiStatus('API bereit', 'bg-mr-green');
 
           // Automatically check compatibility
           await checkAllCompatibility();
         } catch (err) {
-          setApiStatus('Error', 'bg-mr-danger');
-          showError('Failed to load collection', err.message || 'Unknown network error.');
+          setApiStatus('Fehler', 'bg-mr-danger');
+          showError('Fehler beim Laden der Collection', err.message || 'Unbekannter Netzwerkfehler.');
         } finally {
           el.fetchBtn.disabled = false;
           el.fetchSpinner.classList.add('hidden');
-          el.fetchBtnText.textContent = 'Load Collection';
+          el.fetchBtnText.textContent = 'Collection suchen';
         }
       }
 
@@ -908,9 +908,9 @@
         if (!col) return;
 
         el.collectionInfoCard.classList.remove('hidden');
-        el.collectionName.textContent = col.name || 'Untitled Collection';
-        el.collectionDesc.textContent = col.description || 'No description provided.';
-        el.collectionCountBadge.textContent = `${state.projects.length} ${state.projects.length === 1 ? 'Project' : 'Projects'}`;
+        el.collectionName.textContent = col.name || 'Unbenannte Collection';
+        el.collectionDesc.textContent = col.description || 'Keine Beschreibung vorhanden.';
+        el.collectionCountBadge.textContent = `${state.projects.length} ${state.projects.length === 1 ? 'Projekt' : 'Projekte'}`;
         el.collectionExternalLink.href = `https://modrinth.com/collection/${encodeURIComponent(col.id)}`;
 
         if (col.icon_url) {
@@ -979,16 +979,16 @@
         state.isChecking = true;
         el.checkVersionsBtn.disabled = true;
         el.checkSpinner.classList.remove('hidden');
-        el.checkBtnText.textContent = 'Checking...';
+        el.checkBtnText.textContent = 'Prüfe...';
         el.resultsSection.classList.remove('hidden');
         el.checkingProgressText.classList.remove('hidden');
-        setApiStatus('Checking compatibility...', 'bg-mr-warn animate-pulse');
+        setApiStatus('Prüfe Kompatibilität...', 'bg-mr-warn animate-pulse');
 
         const mcVersion = state.selectedVersion;
         const loader = state.selectedLoader;
         const preferStable = el.optStable.checked;
 
-        log(`Checking ${state.projects.length} projects for MC ${mcVersion} (${loader})...`);
+        log(`Prüfe ${state.projects.length} Projekte für MC ${mcVersion} (${loader})...`);
 
         // Initialize all as pending
         state.compatibility.clear();
@@ -1017,32 +1017,6 @@
                 selected: false,
               });
             }
-          } catch (err) {
-            state.compatibility.set(project.id, {
-              status: 'error',
-              version: null,
-              file: null,
-              selected: false,
-            });
-            log(`Error checking "${project.title}": ${err.message}`, 'warn');
-          } finally {
-            completed++;
-            el.checkingProgressText.textContent = `Checking ${completed} / ${state.projects.length}...`;
-            updateSummaryStats();
-          }
-        });
-
-        state.isChecking = false;
-        el.checkVersionsBtn.disabled = false;
-        el.checkSpinner.classList.add('hidden');
-        el.checkBtnText.textContent = 'Check Versions';
-        el.checkingProgressText.classList.add('hidden');
-        setApiStatus('API Ready', 'bg-mr-green');
-
-        renderModList();
-        const stats = getStats();
-        log(`Check complete: ${stats.compatible} compatible, ${stats.incompatible} incompatible.`, 'success');
-      }
           } catch (err) {
             state.compatibility.set(project.id, {
               status: 'error',
@@ -1087,14 +1061,14 @@
 
       function updateSummaryStats() {
         const { compatible, incompatible, selected } = getStats();
-        el.statCompatible.textContent = `${compatible} compatible`;
-        el.statIncompatible.textContent = `${incompatible} incompatible`;
-        el.statSelected.textContent = `${selected} selected`;
+        el.statCompatible.textContent = `${compatible} kompatibel`;
+        el.statIncompatible.textContent = `${incompatible} nicht verfügbar`;
+        el.statSelected.textContent = `${selected} ausgewählt`;
 
-        el.downloadZipText.textContent = `Download ZIP (${selected})`;
+        el.downloadZipText.textContent = `Als ZIP herunterladen (${selected})`;
         el.downloadZipBtn.disabled = selected === 0 || state.isChecking || state.isDownloading;
 
-        el.toggleAllBtn.textContent = selected === compatible && compatible > 0 ? 'Deselect All' : 'Select All';
+        el.toggleAllBtn.textContent = selected === compatible && compatible > 0 ? 'Alle abwählen' : 'Alle auswählen';
       }
 
       function renderModList() {
@@ -1106,7 +1080,7 @@
           const ca = state.compatibility.get(a.id)?.status === 'compatible' ? 0 : 1;
           const cb = state.compatibility.get(b.id)?.status === 'compatible' ? 0 : 1;
           if (ca !== cb) return ca - cb;
-          return (a.title || '').localeCompare(b.title || '', 'en');
+          return (a.title || '').localeCompare(b.title || '', 'de');
         });
 
         const visible = sortedProjects.filter((p) => {
@@ -1115,14 +1089,14 @@
         });
 
         if (visible.length === 0) {
-          el.modList.innerHTML = `<div class="p-6 text-center text-sm text-mr-muted bg-mr-input/50 rounded-xl border border-mr-border">No matching projects in this list.</div>`;
+          el.modList.innerHTML = `<div class="p-6 text-center text-sm text-mr-muted bg-mr-input/50 rounded-xl border border-mr-border">Keine passenden Projekte in der Liste.</div>`;
           updateSummaryStats();
           return;
         }
 
         visible.forEach((project) => {
           const entry = state.compatibility.get(project.id) || { status: 'pending', selected: false };
-          const meta = PROJECT_TYPE_META[project.project_type] || { label: project.project_type || 'Project' };
+          const meta = PROJECT_TYPE_META[project.project_type] || { label: project.project_type || 'Projekt' };
 
           const card = document.createElement('div');
           card.className = `flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 rounded-xl border transition-all ${
@@ -1134,7 +1108,7 @@
           // Status badge HTML
           let statusHtml = '';
           if (entry.status === 'pending') {
-            statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-mr-card text-mr-muted border border-mr-border">Checking...</span>`;
+            statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-mr-card text-mr-muted border border-mr-border">Prüfe...</span>`;
           } else if (entry.status === 'compatible') {
             const verNum = entry.version?.version_number || '';
             const sizeStr = formatBytes(entry.file?.size || 0);
@@ -1143,9 +1117,9 @@
               <div class="flex flex-wrap items-center gap-1.5 sm:justify-end">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-mr-green/15 text-mr-green border border-mr-green/30">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  Compatible
+                  Kompatibel
                 </span>
-                <span class="text-xs font-mono text-mr-muted bg-mr-card px-2 py-0.5 rounded-md border border-mr-border" title="Version & file size">
+                <span class="text-xs font-mono text-mr-muted bg-mr-card px-2 py-0.5 rounded-md border border-mr-border" title="Version & Dateigröße">
                   ${escapeHtml(verNum)}${escapeHtml(relType)} · ${sizeStr}
                 </span>
               </div>
@@ -1154,7 +1128,7 @@
             statusHtml = `
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-mr-warn/15 text-mr-warn border border-mr-warn/30">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
-                Incompatible with selected version/loader
+                Nicht verfügbar für diese Version/Loader
               </span>
             `;
           }
@@ -1210,7 +1184,7 @@
           if (entry && entry.status === 'compatible' && entry.selected) {
             selectedItems.push({ project: p, version: entry.version, file: entry.file, isDependency: false });
           } else {
-            skippedItems.push({ project: p, reason: entry?.status === 'compatible' ? 'Deselected by user' : 'Incompatible' });
+            skippedItems.push({ project: p, reason: entry?.status === 'compatible' ? 'Manuell abgewählt' : 'Nicht kompatibel' });
           }
         });
 
@@ -1220,7 +1194,7 @@
         el.downloadZipBtn.disabled = true;
         el.checkVersionsBtn.disabled = true;
         el.downloadProgressWrap.classList.remove('hidden');
-        setApiStatus('Creating ZIP...', 'bg-mr-green animate-pulse');
+        setApiStatus('Erstelle ZIP...', 'bg-mr-green animate-pulse');
 
         const includeDeps = el.optDependencies.checked;
         const sortFolders = el.optFolders.checked;
@@ -1235,8 +1209,8 @@
           const addedDeps = [];
 
           if (includeDeps) {
-            updateProgress(5, 'Resolving required dependencies...', '', 0, downloadQueue.length, 0);
-            log('Resolving required dependencies recursively...');
+            updateProgress(5, 'Prüfe benötigte Dependencies...', '', 0, downloadQueue.length, 0);
+            log('Löse benötigte Dependencies rekursiv auf...');
 
             const toInspect = [...selectedItems];
             while (toInspect.length > 0) {
@@ -1277,125 +1251,10 @@
                     downloadQueue.push(depItem);
                     addedDeps.push(depItem);
                     toInspect.push(depItem);
-                    log(`Added dependency: ${depProject.title} (${bestDepVer.version_number})`, 'success');
+                    log(`Dependency hinzugefügt: ${depProject.title} (${bestDepVer.version_number})`, 'success');
                   } else {
-                    log(`Dependency "${depProject.title}" not found for MC ${mcVersion}/${loader}.`, 'warn');
+                    log(`Dependency "${depProject.title}" konnte nicht für MC ${mcVersion}/${loader} gefunden werden.`, 'warn');
                   }
-                } catch (err) {
-                  log(`Failed to resolve dependency (${depProjectId}): ${err.message}`, 'warn');
-                }
-              }
-            }
-          }
-
-          // Step B: Download files with concurrency = 4
-          const zip = new JSZip();
-          let downloadedCount = 0;
-          let totalBytes = 0;
-          const totalFiles = downloadQueue.length;
-          const failedDownloads = [];
-
-          log(`Starting download of ${totalFiles} files...`);
-
-          await runWithConcurrency(downloadQueue, 4, async (item) => {
-            const filename = item.file.filename;
-            try {
-              const res = await fetch(item.file.url);
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              const blob = await res.blob();
-              totalBytes += blob.size;
-
-              const meta = PROJECT_TYPE_META[item.project.project_type] || { folder: 'mods' };
-              const zipPath = sortFolders ? `${meta.folder}/${filename}` : filename;
-              zip.file(zipPath, blob);
-
-              downloadedCount++;
-              const pct = Math.round(10 + (downloadedCount / totalFiles) * 75);
-              updateProgress(pct, 'Downloading files...', filename, downloadedCount, totalFiles, totalBytes);
-            } catch (err) {
-              failedDownloads.push({ item, error: err.message });
-              log(`Download failed for ${filename}: ${err.message}`, 'error');
-            }
-          });
-
-          // Step C: Generate collection-info.txt
-          const infoLines = [
-            `Modrinth Collection Downloader - Summary`,
-            `========================================`,
-            `Collection: ${state.collection?.name || 'Unknown'} (https://modrinth.com/collection/${state.collection?.id || ''})`,
-            `Minecraft Version: ${mcVersion}`,
-            `Mod Loader: ${loader}`,
-            `Generated: ${new Date().toLocaleString('en-US')}`,
-            ``,
-            `--- Downloaded Projects (${selectedItems.length}) ---`,
-            ...selectedItems.map((i) => `[OK] ${i.project.title} (${i.version.version_number}) -> ${i.file.filename}`),
-            ``,
-          ];
-
-          if (addedDeps.length > 0) {
-            infoLines.push(`--- Automatically Added Dependencies (${addedDeps.length}) ---`);
-            addedDeps.forEach((i) => {
-              infoLines.push(`[DEP] ${i.project.title} (${i.version.version_number}) -> ${i.file.filename}`);
-            });
-            infoLines.push('');
-          }
-
-          if (skippedItems.length > 0) {
-            infoLines.push(`--- Skipped / Incompatible Projects (${skippedItems.length}) ---`);
-            skippedItems.forEach((s) => {
-              infoLines.push(`[SKIP] ${s.project.title} - ${s.reason}`);
-            });
-            infoLines.push('');
-          }
-
-          if (failedDownloads.length > 0) {
-            infoLines.push(`--- Failed Downloads (${failedDownloads.length}) ---`);
-            failedDownloads.forEach((f) => {
-              infoLines.push(`[ERR] ${f.item.project.title} (${f.item.file.filename}) - ${f.error}`);
-            });
-          }
-
-          zip.file('collection-info.txt', infoLines.join('\n'));
-
-          // Step D: Build ZIP Blob & trigger download
-          updateProgress(90, 'Building ZIP archive...', 'Compressing files...', downloadedCount, totalFiles, totalBytes);
-          log('Generating ZIP archive...');
-
-          const zipBlob = await zip.generateAsync({ type: 'blob' }, (metadata) => {
-            const pct = Math.round(90 + (metadata.percent / 100) * 10);
-            updateProgress(pct, 'Building ZIP archive...', `${Math.round(metadata.percent)}% compressed`, downloadedCount, totalFiles, totalBytes);
-          });
-
-          const zipName = `${sanitizeFilename(state.collection?.name)}-${mcVersion}-${loader}.zip`;
-          const downloadUrl = URL.createObjectURL(zipBlob);
-          const a = document.createElement('a');
-          a.href = downloadUrl;
-          a.download = zipName;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
-
-          updateProgress(100, `Done! Downloaded ${zipName}.`, zipName, downloadedCount, totalFiles, totalBytes);
-          log(`ZIP created successfully: ${zipName} (${formatBytes(zipBlob.size)})`, 'success');
-          setApiStatus('Download complete', 'bg-mr-green');
-        } catch (err) {
-          showError('ZIP creation failed', err.message || 'Unknown error.');
-          setApiStatus('Error', 'bg-mr-danger');
-        } finally {
-          state.isDownloading = false;
-          el.checkVersionsBtn.disabled = false;
-          updateSummaryStats();
-        }
-      }
-
-      function updateProgress(percent, status, fileText, count, total, bytes) {
-        el.progressPercent.textContent = `${percent}%`;
-        el.progressBar.style.width = `${percent}%`;
-        el.progressStatus.textContent = status;
-        el.progressFile.textContent = fileText;
-        el.progressMeta.textContent = `${count} / ${total} files (${(bytes / (1024 * 1024)).toFixed(2)} MB)`;
-      }
                 } catch (err) {
                   log(`Fehler beim Laden einer Dependency (${depProjectId}): ${err.message}`, 'warn');
                 }
