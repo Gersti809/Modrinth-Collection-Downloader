@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modrinth Collection Downloader</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- JSZip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mr: {
+              bg: '#16181c',
+              card: '#26292f',
+              cardHover: '#2d3138',
+              border: '#353942',
+              input: '#1b1e23',
+              green: '#1bd96a',
+              greenHover: '#16c25e',
+              greenText: '#111317',
+              text: '#e8ecf1',
+              muted: '#9aa3b2',
+              danger: '#ff496e',
+              warn: '#ffa347',
+              info: '#4f9eff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #16181c;
+      color: #e8ecf1;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Custom Scrollbar im Modrinth-Stil */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #16181c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #353942;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #484e5a;
+    }
+
+    /* Custom Checkbox */
+    .mr-checkbox {
+      appearance: none;
+      width: 1.15rem;
+      height: 1.15rem;
+      border: 2px solid #484e5a;
+      border-radius: 0.35rem;
+      background-color: #1b1e23;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .mr-checkbox:hover {
+      border-color: #1bd96a;
+    }
+    .mr-checkbox:checked {
+      background-color: #1bd96a;
+      border-color: #1bd96a;
+    }
+    .mr-checkbox:checked::before {
+      content: "";
+      width: 0.65rem;
+      height: 0.65rem;
+      background-color: #111317;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    .mr-checkbox:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Toggle Switch */
+    .mr-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .mr-toggle input {
+      sr-only: true;
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .mr-toggle-track {
+      width: 2.5rem;
+      height: 1.4rem;
+      background-color: #1b1e23;
+      border: 1px solid #353942;
+      border-radius: 9999px;
+      transition: background-color 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .mr-toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 1.05rem;
+      height: 1.05rem;
+      background-color: #9aa3b2;
+      border-radius: 9999px;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+    .mr-toggle input:checked + .mr-toggle-track {
+      background-color: #1bd96a;
+      border-color: #1bd96a;
+    }
+    .mr-toggle input:checked + .mr-toggle-track .mr-toggle-thumb {
+      transform: translateX(1.1rem);
+      background-color: #111317;
+    }
+
+    /* Subtle fade-in animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-mr-green selection:text-mr-greenText">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-mr-bg/90 backdrop-blur-md border-b border-mr-border">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Modrinth-inspired Green Labyrinth/Cube SVG Logo -->
+        <div class="w-9 h-9 rounded-xl bg-mr-green/10 border border-mr-green/30 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-mr-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L3.5 7v10L12 22l8.5-5V7L12 2z" />
+            <path d="M12 7v5l4 2.3" />
+            <path d="M12 12l-4 2.3" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-mr-text leading-tight">
+            Modrinth Collection Downloader
+          </h1>
+          <p class="text-xs text-mr-muted hidden sm:block">Collections direkt als ZIP für deine MC-Version laden</p>
+        </div>
+      </div>
+
+      <!-- API Status Indicator -->
+      <div id="api-status" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-mr-card border border-mr-border text-xs font-medium text-mr-muted">
+        <span id="api-status-dot" class="w-2 h-2 rounded-full bg-mr-green animate-pulse"></span>
+        <span id="api-status-text">API bereit</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Error / Info Banner -->
+    <div id="error-banner" class="hidden rounded-2xl bg-mr-danger/10 border border-mr-danger/40 p-4 flex items-start gap-3 animate-fade-in">
+      <svg class="w-5 h-5 text-mr-danger shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <div class="flex-1 text-sm">
+        <p id="error-title" class="font-semibold text-mr-danger">Fehler</p>
+        <p id="error-message" class="text-mr-text/90 mt-0.5"></p>
+      </div>
+      <button id="error-close" class="text-mr-muted hover:text-mr-text p-1 rounded-lg transition-colors" aria-label="Schließen">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 1. Hero Search Card: Collection Lookup -->
+    <section class="bg-mr-card border border-mr-border rounded-2xl p-5 sm:p-6 shadow-lg shadow-black/20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-mr-text">1. Collection laden</h2>
+          <p class="text-sm text-mr-muted">Füge einen Modrinth-Collection-Link oder die Collection-ID ein.</p>
+        </div>
+        <button id="load-example-btn" type="button" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-mr-input hover:bg-mr-cardHover text-mr-green border border-mr-border hover:border-mr-green/50 transition-all">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Beispiel laden (CoXkaZRA)
+        </button>
+      </div>
+
+      <form id="collection-form" class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-mr-muted">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </div>
+          <input
+            id="collection-input"
+            type="text"
+            placeholder="https://modrinth.com/collection/CoXkaZRA oder CoXkaZRA"
+            autocomplete="off"
+            class="w-full pl-11 pr-4 py-3 rounded-xl bg-mr-input border border-mr-border text-mr-text placeholder-mr-muted/60 focus:outline-none focus:border-mr-green focus:ring-2 focus:ring-mr-green/20 transition-all text-sm sm:text-base"
+          />
+        </div>
+        <button
+          id="fetch-collection-btn"
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-mr-green hover:bg-mr-greenHover text-mr-greenText font-bold text-sm sm:text-base transition-all shadow-md shadow-mr-green/10 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+        >
+          <svg id="fetch-spinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="fetch-btn-text">Collection suchen</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Collection Info Card (Hidden until loaded) -->
+    <section id="collection-info-card" class="hidden bg-mr-card border border-mr-border rounded-2xl p-5 sm:p-6 shadow-lg shadow-black/20 animate-fade-in">
+      <div class="flex flex-col sm:flex-row gap-4 sm:items-center">
+        <div id="collection-icon-wrap" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-mr-input border border-mr-border overflow-hidden flex items-center justify-center shrink-0">
+          <!-- Icon injected via JS -->
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="collection-name" class="text-xl sm:text-2xl font-extrabold text-mr-text truncate">Collection Name</h2>
+            <span id="collection-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-mr-green/15 text-mr-green border border-mr-green/30">
+              0 Projekte
+            </span>
+          </div>
+          <p id="collection-desc" class="text-sm text-mr-muted mt-1 line-clamp-2"></p>
+          <div id="collection-breakdown" class="flex flex-wrap gap-2 mt-3">
+            <!-- Type pills injected via JS -->
+          </div>
+        </div>
+        <a id="collection-external-link" href="#" target="_blank" rel="noopener noreferrer" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-mr-input hover:bg-mr-cardHover border border-mr-border text-xs font-semibold text-mr-muted hover:text-mr-text transition-colors shrink-0">
+          Auf Modrinth öffnen
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. Version & Mod Loader Configuration Panel -->
+    <section class="bg-mr-card border border-mr-border rounded-2xl p-5 sm:p-6 shadow-lg shadow-black/20 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-mr-text">2. Version & Mod-Loader wählen</h2>
+          <p class="text-sm text-mr-muted">Wähle deine Minecraft-Version und deinen Loader für die Kompatibilitätsprüfung.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- Minecraft Version Picker -->
+        <div class="md:col-span-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="mc-version-search" class="text-xs font-bold uppercase tracking-wider text-mr-muted">Minecraft-Version</label>
+            <label class="inline-flex items-center gap-2 text-xs text-mr-muted cursor-pointer select-none hover:text-mr-text">
+              <input id="include-snapshots" type="checkbox" class="mr-checkbox !w-4 !h-4" />
+              <span>Snapshots anzeigen</span>
+            </label>
+          </div>
+
+          <!-- Searchable Version Dropdown -->
+          <div class="relative" id="version-dropdown-container">
+            <div class="relative">
+              <input
+                id="mc-version-search"
+                type="text"
+                placeholder="Version suchen (z.B. 1.21.1)..."
+                autocomplete="off"
+                class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-mr-input border border-mr-border text-mr-text placeholder-mr-muted/60 focus:outline-none focus:border-mr-green focus:ring-2 focus:ring-mr-green/20 text-sm font-medium"
+              />
+              <button id="version-dropdown-toggle" type="button" class="absolute inset-y-0 right-0 px-3 flex items-center text-mr-muted hover:text-mr-text" aria-label="Dropdown umschalten">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+            </div>
+            <div id="version-dropdown-list" class="hidden absolute z-30 mt-1.5 w-full max-h-60 overflow-y-auto rounded-xl bg-mr-input border border-mr-border shadow-xl shadow-black/40 p-1.5 space-y-0.5">
+              <!-- Options populated via JS -->
+            </div>
+          </div>
+          <p class="text-xs text-mr-muted">Ausgewählt: <span id="selected-version-label" class="font-semibold text-mr-green">Wird geladen...</span></p>
+        </div>
+
+        <!-- Mod Loader Pills -->
+        <div class="md:col-span-7 space-y-2.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-mr-muted">Mod-Loader / Plattform</label>
+          <div id="loader-pills" class="flex flex-wrap gap-2">
+            <!-- Loader buttons generated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="border-t border-mr-border/80 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Toggle: Dependencies -->
+        <label class="mr-toggle justify-between sm:justify-start gap-3 p-3 rounded-xl bg-mr-input/70 border border-mr-border/70 hover:border-mr-border transition-colors">
+          <input id="opt-dependencies" type="checkbox" checked />
+          <div class="mr-toggle-track shrink-0"><div class="mr-toggle-thumb"></div></div>
+          <div class="text-xs">
+            <span class="font-semibold text-mr-text block">Dependencies mitladen</span>
+            <span class="text-mr-muted">Benötigte Mods automatisch hinzufügen</span>
+          </div>
+        </label>
+
+        <!-- Toggle: Sort into folders -->
+        <label class="mr-toggle justify-between sm:justify-start gap-3 p-3 rounded-xl bg-mr-input/70 border border-mr-border/70 hover:border-mr-border transition-colors">
+          <input id="opt-folders" type="checkbox" checked />
+          <div class="mr-toggle-track shrink-0"><div class="mr-toggle-thumb"></div></div>
+          <div class="text-xs">
+            <span class="font-semibold text-mr-text block">In Ordner sortieren</span>
+            <span class="text-mr-muted">mods/, resourcepacks/, shaderpacks/</span>
+          </div>
+        </label>
+
+        <!-- Toggle: Prefer stable -->
+        <label class="mr-toggle justify-between sm:justify-start gap-3 p-3 rounded-xl bg-mr-input/70 border border-mr-border/70 hover:border-mr-border transition-colors">
+          <input id="opt-stable" type="checkbox" checked />
+          <div class="mr-toggle-track shrink-0"><div class="mr-toggle-thumb"></div></div>
+          <div class="text-xs">
+            <span class="font-semibold text-mr-text block">Stabile Releases bevorzugen</span>
+            <span class="text-mr-muted">Fallback auf Beta/Alpha falls nötig</span>
+          </div>
+        </label>
+      </div>
+
+      <!-- Check Versions Button -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+        <p id="check-hint" class="text-xs text-mr-muted">
+          Änderungen an Version oder Loader prüfen eine geladene Collection automatisch neu.
+        </p>
+        <button
+          id="check-versions-btn"
+          type="button"
+          disabled
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-mr-green hover:bg-mr-greenHover text-mr-greenText font-bold text-sm transition-all shadow-md shadow-mr-green/10 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg id="check-spinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="check-btn-text">Versionen prüfen</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Compatibility Results & Interactive Mod List -->
+    <section id="results-section" class="hidden bg-mr-card border border-mr-border rounded-2xl p-5 sm:p-6 shadow-lg shadow-black/20 space-y-5 animate-fade-in">
+      <!-- Header + Summary Counters -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-mr-border pb-4">
+        <div>
+          <h2 class="text-lg font-bold text-mr-text">3. Projekte & Kompatibilität</h2>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <span id="stat-compatible" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-mr-green/15 text-mr-green border border-mr-green/30">
+              0 kompatibel
+            </span>
+            <span id="stat-incompatible" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-mr-danger/15 text-mr-danger border border-mr-danger/30">
+              0 nicht verfügbar
+            </span>
+            <span id="stat-selected" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-mr-input text-mr-text border border-mr-border">
+              0 ausgewählt
+            </span>
+          </div>
+        </div>
+
+        <!-- Download ZIP CTA -->
+        <button
+          id="download-zip-btn"
+          type="button"
+          disabled
+          class="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-mr-green hover:bg-mr-greenHover text-mr-greenText font-extrabold text-sm sm:text-base transition-all shadow-lg shadow-mr-green/15 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="download-zip-text">Als ZIP herunterladen (0)</span>
+        </button>
+      </div>
+
+      <!-- Download Progress Bar (Visible during ZIP creation) -->
+      <div id="download-progress-wrap" class="hidden rounded-xl bg-mr-input border border-mr-border p-4 space-y-2.5 animate-fade-in">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <span id="progress-status" class="font-semibold text-mr-text truncate pr-4">Vorbereitung...</span>
+          <span id="progress-percent" class="font-mono font-bold text-mr-green shrink-0">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-mr-bg rounded-full overflow-hidden border border-mr-border/60">
+          <div id="progress-bar" class="h-full bg-mr-green rounded-full transition-all duration-200" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-mr-muted">
+          <span id="progress-file" class="truncate pr-4 font-mono"></span>
+          <span id="progress-meta" class="shrink-0 font-mono">0 / 0 Dateien (0.00 MB)</span>
+        </div>
+      </div>
+
+      <!-- List Controls: Select All + Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="toggle-all-btn" type="button" class="px-3.5 py-2 rounded-xl bg-mr-input hover:bg-mr-cardHover border border-mr-border text-xs font-semibold text-mr-text transition-colors">
+            Alle abwählen
+          </button>
+          <span id="checking-progress-text" class="hidden text-xs text-mr-green font-medium"></span>
+        </div>
+
+        <div class="relative w-full sm:w-64">
+          <input
+            id="mod-filter-input"
+            type="text"
+            placeholder="In Liste filtern..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-mr-input border border-mr-border text-xs text-mr-text placeholder-mr-muted/60 focus:outline-none focus:border-mr-green"
+          />
+          <svg class="w-4 h-4 text-mr-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Mod List Container -->
+      <div id="mod-list" class="space-y-2.5">
+        <!-- Mod rows rendered via JS -->
+      </div>
+    </section>
+
+    <!-- 4. Collapsible Activity Log -->
+    <section class="bg-mr-card border border-mr-border rounded-2xl overflow-hidden shadow-lg shadow-black/20">
+      <button id="log-toggle-btn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-mr-cardHover/50 transition-colors">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-mr-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span class="text-sm font-bold text-mr-text">Aktivitätsprotokoll</span>
+          <span id="log-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-mr-input text-mr-muted border border-mr-border">0</span>
+        </div>
+        <svg id="log-chevron" class="w-4 h-4 text-mr-muted transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div id="log-panel" class="hidden border-t border-mr-border bg-[#111317] p-4">
+        <div class="flex justify-end mb-2">
+          <button id="log-clear-btn" type="button" class="text-[11px] text-mr-muted hover:text-mr-text px-2 py-1 rounded bg-mr-card border border-mr-border">
+            Protokoll leeren
+          </button>
+        </div>
+        <div id="log-entries" class="font-mono text-xs space-y-1 max-h-56 overflow-y-auto pr-1">
+          <!-- Log lines -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-mr-border/70 py-5 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mr-muted">
+      <p>Nutzt die öffentliche <a href="https://docs.modrinth.com" target="_blank" rel="noopener noreferrer" class="text-mr-green hover:underline">Modrinth API</a>. Läuft vollständig lokal im Browser.</p>
+      <p>Kein offizielles Modrinth-Produkt.</p>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // Constants & State
+      // ==========================================
+      const API_V2 = 'https://api.modrinth.com/v2';
+      const API_V3 = 'https://api.modrinth.com/v3';
+
+      const LOADERS = [
+        { id: 'fabric', label: 'Fabric' },
+        { id: 'neoforge', label: 'NeoForge' },
+        { id: 'forge', label: 'Forge' },
+        { id: 'quilt', label: 'Quilt' },
+        { id: 'paper', label: 'Paper' },
+        { id: 'purpur', label: 'Purpur' },
+        { id: 'spigot', label: 'Spigot' },
+        { id: 'velocity', label: 'Velocity' },
+      ];
+
+      const PROJECT_TYPE_META = {
+        mod: { label: 'Mod', folder: 'mods', needsLoader: true },
+        plugin: { label: 'Plugin', folder: 'plugins', needsLoader: true },
+        resourcepack: { label: 'Resourcepack', folder: 'resourcepacks', needsLoader: false },
+        shader: { label: 'Shader', folder: 'shaderpacks', needsLoader: false },
+        datapack: { label: 'Datapack', folder: 'datapacks', needsLoader: false },
+        modpack: { label: 'Modpack', folder: 'modpacks', needsLoader: true },
+      };
+
+      const state = {
+        gameVersions: [],         // All versions from Modrinth API
+        selectedVersion: '',      // Selected MC version string
+        selectedLoader: 'fabric', // Selected loader id
+        includeSnapshots: false,
+        collection: null,         // Raw collection object from v3
+        projects: [],             // Project objects from v2
+        // Map<projectId, { status: 'pending'|'compatible'|'incompatible'|'error', version: Object|null, file: Object|null, selected: boolean }>
+        compatibility: new Map(),
+        isChecking: false,
+        isDownloading: false,
+        logCount: 0,
+      };
+
+      // ==========================================
+      // DOM Elements
+      // ==========================================
+      const el = {
+        apiStatusDot: document.getElementById('api-status-dot'),
+        apiStatusText: document.getElementById('api-status-text'),
+
+        errorBanner: document.getElementById('error-banner'),
+        errorTitle: document.getElementById('error-title'),
+        errorMessage: document.getElementById('error-message'),
+        errorClose: document.getElementById('error-close'),
+
+        collectionForm: document.getElementById('collection-form'),
+        collectionInput: document.getElementById('collection-input'),
+        loadExampleBtn: document.getElementById('load-example-btn'),
+        fetchBtn: document.getElementById('fetch-collection-btn'),
+        fetchSpinner: document.getElementById('fetch-spinner'),
+        fetchBtnText: document.getElementById('fetch-btn-text'),
+
+        collectionInfoCard: document.getElementById('collection-info-card'),
+        collectionIconWrap: document.getElementById('collection-icon-wrap'),
+        collectionName: document.getElementById('collection-name'),
+        collectionCountBadge: document.getElementById('collection-count-badge'),
+        collectionDesc: document.getElementById('collection-desc'),
+        collectionBreakdown: document.getElementById('collection-breakdown'),
+        collectionExternalLink: document.getElementById('collection-external-link'),
+
+        includeSnapshots: document.getElementById('include-snapshots'),
+        mcVersionSearch: document.getElementById('mc-version-search'),
+        versionDropdownToggle: document.getElementById('version-dropdown-toggle'),
+        versionDropdownList: document.getElementById('version-dropdown-list'),
+        versionDropdownContainer: document.getElementById('version-dropdown-container'),
+        selectedVersionLabel: document.getElementById('selected-version-label'),
+
+        loaderPills: document.getElementById('loader-pills'),
+        optDependencies: document.getElementById('opt-dependencies'),
+        optFolders: document.getElementById('opt-folders'),
+        optStable: document.getElementById('opt-stable'),
+
+        checkVersionsBtn: document.getElementById('check-versions-btn'),
+        checkSpinner: document.getElementById('check-spinner'),
+        checkBtnText: document.getElementById('check-btn-text'),
+
+        resultsSection: document.getElementById('results-section'),
+        statCompatible: document.getElementById('stat-compatible'),
+        statIncompatible: document.getElementById('stat-incompatible'),
+        statSelected: document.getElementById('stat-selected'),
+        downloadZipBtn: document.getElementById('download-zip-btn'),
+        downloadZipText: document.getElementById('download-zip-text'),
+
+        downloadProgressWrap: document.getElementById('download-progress-wrap'),
+        progressStatus: document.getElementById('progress-status'),
+        progressPercent: document.getElementById('progress-percent'),
+        progressBar: document.getElementById('progress-bar'),
+        progressFile: document.getElementById('progress-file'),
+        progressMeta: document.getElementById('progress-meta'),
+
+        toggleAllBtn: document.getElementById('toggle-all-btn'),
+        checkingProgressText: document.getElementById('checking-progress-text'),
+        modFilterInput: document.getElementById('mod-filter-input'),
+        modList: document.getElementById('mod-list'),
+
+        logToggleBtn: document.getElementById('log-toggle-btn'),
+        logPanel: document.getElementById('log-panel'),
+        logChevron: document.getElementById('log-chevron'),
+        logEntries: document.getElementById('log-entries'),
+        logCountBadge: document.getElementById('log-count-badge'),
+        logClearBtn: document.getElementById('log-clear-btn'),
+      };
+
+      // ==========================================
+      // Utilities
+      // ==========================================
+      function log(message, level = 'info') {
+        const now = new Date();
+        const time = now.toTimeString().split(' ')[0];
+        const colors = {
+          info: 'text-mr-muted',
+          success: 'text-mr-green',
+          warn: 'text-mr-warn',
+          error: 'text-mr-danger',
+        };
+        const line = document.createElement('div');
+        line.className = 'flex gap-2 leading-relaxed';
+        line.innerHTML = `<span class="text-mr-muted/50 shrink-0">[${time}]</span><span class="${colors[level] || colors.info} break-all">${escapeHtml(message)}</span>`;
+        el.logEntries.appendChild(line);
+        el.logEntries.scrollTop = el.logEntries.scrollHeight;
+        state.logCount++;
+        el.logCountBadge.textContent = state.logCount;
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      }
+
+      function sanitizeFilename(name) {
+        return (name || 'collection')
+          .toLowerCase()
+          .replace(/[^a-z0-9-_]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'collection';
+      }
+
+      function showError(title, message) {
+        el.errorTitle.textContent = title;
+        el.errorMessage.textContent = message;
+        el.errorBanner.classList.remove('hidden');
+        log(`${title}: ${message}`, 'error');
+      }
+
+      function hideError() {
+        el.errorBanner.classList.add('hidden');
+      }
+
+      function setApiStatus(text, colorClass = 'bg-mr-green') {
+        el.apiStatusText.textContent = text;
+        el.apiStatusDot.className = `w-2 h-2 rounded-full ${colorClass}`;
+      }
+
+      /**
+       * Runs async tasks with a concurrency limit.
+       */
+      async function runWithConcurrency(items, limit, worker) {
+        const results = new Array(items.length);
+        let index = 0;
+
+        async function next() {
+          while (index < items.length) {
+            const current = index++;
+            results[current] = await worker(items[current], current);
+          }
+        }
+
+        const workers = [];
+        for (let i = 0; i < Math.min(limit, items.length); i++) {
+          workers.push(next());
+        }
+        await Promise.all(workers);
+        return results;
+      }
+
+      /**
+       * Extracts a Modrinth collection ID from a full URL or raw ID.
+       */
+      function extractCollectionId(input) {
+        const trimmed = (input || '').trim();
+        if (!trimmed) return null;
+
+        // Match URL like https://modrinth.com/collection/CoXkaZRA or /collection/CoXkaZRA?foo=bar
+        const urlMatch = trimmed.match(/modrinth\.com\/collection\/([a-zA-Z0-9_-]+)/i);
+        if (urlMatch && urlMatch[1]) {
+          return urlMatch[1];
+        }
+
+        // Raw ID check (alphanumeric, typically 8 chars)
+        if (/^[a-zA-Z0-9_-]{4,32}$/.test(trimmed)) {
+          return trimmed;
+        }
+
+        return null;
+      }
+
+      function getFallbackIconSvg() {
+        return `
+          <svg class="w-8 h-8 text-mr-muted/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        `;
+      }
+
+      // ==========================================
+      // 1. Initialization: Game Versions & Loaders
+      // ==========================================
+      function renderLoaderPills() {
+        el.loaderPills.innerHTML = '';
+        LOADERS.forEach((loader) => {
+          const isSelected = state.selectedLoader === loader.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.loader = loader.id;
+          btn.className = isSelected
+            ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-mr-green text-mr-greenText border border-mr-green shadow-sm shadow-mr-green/20 transition-all'
+            : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-mr-input text-mr-muted hover:text-mr-text hover:bg-mr-cardHover border border-mr-border transition-all';
+          btn.textContent = loader.label;
+          btn.addEventListener('click', () => {
+            if (state.selectedLoader === loader.id) return;
+            state.selectedLoader = loader.id;
+            renderLoaderPills();
+            log(`Mod-Loader geändert auf: ${loader.label}`);
+            if (state.projects.length > 0 && !state.isDownloading) {
+              checkAllCompatibility();
+            }
+          });
+          el.loaderPills.appendChild(btn);
+        });
+      }
+
+      async function loadGameVersions() {
+        try {
+          setApiStatus('Lade Versionen...', 'bg-mr-warn animate-pulse');
+          const res = await fetch(`${API_V2}/tag/game_version`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          state.gameVersions = data;
+
+          // Default to newest release
+          const newestRelease = data.find((v) => v.version_type === 'release');
+          if (newestRelease) {
+            state.selectedVersion = newestRelease.version;
+            el.selectedVersionLabel.textContent = newestRelease.version;
+            el.mcVersionSearch.value = newestRelease.version;
+          }
+
+          renderVersionDropdown('');
+          setApiStatus('API bereit', 'bg-mr-green');
+          log(`${data.length} Minecraft-Versionen von Modrinth geladen.`, 'success');
+        } catch (err) {
+          setApiStatus('API-Fehler', 'bg-mr-danger');
+          showError('Versionen konnten nicht geladen werden', 'Die Modrinth API ist aktuell nicht erreichbar. Bitte lade die Seite neu.');
+        }
+      }
+
+      function renderVersionDropdown(filterText) {
+        const query = (filterText || '').trim().toLowerCase();
+        const filtered = state.gameVersions.filter((v) => {
+          if (!state.includeSnapshots && v.version_type !== 'release') return false;
+          if (query && !v.version.toLowerCase().includes(query)) return false;
+          return true;
+        });
+
+        el.versionDropdownList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          el.versionDropdownList.innerHTML = `<div class="px-3 py-2 text-xs text-mr-muted text-center">Keine Version gefunden</div>`;
+          return;
+        }
+
+        // Limit rendered items for snappy performance
+        filtered.slice(0, 80).forEach((v) => {
+          const isSelected = v.version === state.selectedVersion;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm text-left transition-colors ${
+            isSelected
+              ? 'bg-mr-green/15 text-mr-green font-bold'
+              : 'text-mr-text hover:bg-mr-cardHover'
+          }`;
+          const badge = v.version_type !== 'release'
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-mr-warn/15 text-mr-warn uppercase font-semibold">${escapeHtml(v.version_type)}</span>`
+            : `<span class="text-[10px] text-mr-muted">Release</span>`;
+          btn.innerHTML = `<span>${escapeHtml(v.version)}</span>${badge}`;
+
+          btn.addEventListener('click', () => {
+            const changed = state.selectedVersion !== v.version;
+            state.selectedVersion = v.version;
+            el.selectedVersionLabel.textContent = v.version;
+            el.mcVersionSearch.value = v.version;
+            el.versionDropdownList.classList.add('hidden');
+            if (changed) {
+              log(`Minecraft-Version geändert auf: ${v.version}`);
+              if (state.projects.length > 0 && !state.isDownloading) {
+                checkAllCompatibility();
+              }
+            }
+          });
+          el.versionDropdownList.appendChild(btn);
+        });
+      }
+
+      // ==========================================
+      // 2. Collection Lookup
+      // ==========================================
+      async function fetchCollection(rawInput) {
+        hideError();
+        const collectionId = extractCollectionId(rawInput);
+        if (!collectionId) {
+          showError('Ungültiger Link oder ID', 'Bitte gib einen gültigen Modrinth-Collection-Link (z.B. https://modrinth.com/collection/CoXkaZRA) oder eine Collection-ID ein.');
+          return;
+        }
+
+        el.fetchBtn.disabled = true;
+        el.fetchSpinner.classList.remove('hidden');
+        el.fetchBtnText.textContent = 'Suche...';
+        setApiStatus('Lade Collection...', 'bg-mr-warn animate-pulse');
+        log(`Rufe Collection "${collectionId}" ab...`);
+
+        try {
+          const colRes = await fetch(`${API_V3}/collection/${encodeURIComponent(collectionId)}`);
+          if (colRes.status === 404) {
+            throw new Error('Collection nicht gefunden. Möglicherweise ist sie privat oder die ID ist falsch.');
+          }
+          if (!colRes.ok) {
+            throw new Error(`Modrinth API Fehler (HTTP ${colRes.status})`);
+          }
+
+          const collection = await colRes.json();
+          state.collection = collection;
+
+          const projectIds = Array.isArray(collection.projects) ? collection.projects : [];
+          log(`Collection "${collection.name}" gefunden (${projectIds.length} Projekte).`, 'success');
+
+          if (projectIds.length === 0) {
+            state.projects = [];
+            renderCollectionInfo();
+            el.resultsSection.classList.add('hidden');
+            showError('Leere Collection', 'Diese Collection enthält leider keine Projekte.');
+            return;
+          }
+
+          // Fetch full project details in chunks of 50
+          const allProjects = [];
+          for (let i = 0; i < projectIds.length; i += 50) {
+            const chunk = projectIds.slice(i, i + 50);
+            const idsParam = encodeURIComponent(JSON.stringify(chunk));
+            const projRes = await fetch(`${API_V2}/projects?ids=${idsParam}`);
+            if (!projRes.ok) throw new Error(`Projektdetails konnten nicht geladen werden (HTTP ${projRes.status})`);
+            const chunkProjects = await projRes.json();
+            allProjects.push(...chunkProjects);
+          }
+
+          // Sort projects alphabetically by title
+          allProjects.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'de'));
+          state.projects = allProjects;
+
+          renderCollectionInfo();
+          el.checkVersionsBtn.disabled = false;
+          setApiStatus('API bereit', 'bg-mr-green');
+
+          // Automatically check compatibility
+          await checkAllCompatibility();
+        } catch (err) {
+          setApiStatus('Fehler', 'bg-mr-danger');
+          showError('Fehler beim Laden der Collection', err.message || 'Unbekannter Netzwerkfehler.');
+        } finally {
+          el.fetchBtn.disabled = false;
+          el.fetchSpinner.classList.add('hidden');
+          el.fetchBtnText.textContent = 'Collection suchen';
+        }
+      }
+
+      function renderCollectionInfo() {
+        const col = state.collection;
+        if (!col) return;
+
+        el.collectionInfoCard.classList.remove('hidden');
+        el.collectionName.textContent = col.name || 'Unbenannte Collection';
+        el.collectionDesc.textContent = col.description || 'Keine Beschreibung vorhanden.';
+        el.collectionCountBadge.textContent = `${state.projects.length} ${state.projects.length === 1 ? 'Projekt' : 'Projekte'}`;
+        el.collectionExternalLink.href = `https://modrinth.com/collection/${encodeURIComponent(col.id)}`;
+
+        if (col.icon_url) {
+          el.collectionIconWrap.innerHTML = `<img src="${escapeHtml(col.icon_url)}" alt="${escapeHtml(col.name)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=\`${getFallbackIconSvg().replace(/"/g, '&quot;')}\`" />`;
+        } else {
+          el.collectionIconWrap.innerHTML = getFallbackIconSvg();
+        }
+
+        // Breakdown by project_type
+        const counts = {};
+        state.projects.forEach((p) => {
+          const t = p.project_type || 'mod';
+          counts[t] = (counts[t] || 0) + 1;
+        });
+
+        el.collectionBreakdown.innerHTML = '';
+        Object.entries(counts).forEach(([type, count]) => {
+          const meta = PROJECT_TYPE_META[type] || { label: type };
+          const pill = document.createElement('span');
+          pill.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-mr-input text-mr-muted border border-mr-border';
+          pill.textContent = `${count}× ${meta.label}`;
+          el.collectionBreakdown.appendChild(pill);
+        });
+      }
+
+      // ==========================================
+      // 3. Compatibility Check
+      // ==========================================
+      function pickBestVersion(versions, preferStable) {
+        if (!Array.isArray(versions) || versions.length === 0) return null;
+
+        // Modrinth returns versions newest first, but let's be sure
+        const sorted = [...versions].sort((a, b) => new Date(b.date_published) - new Date(a.date_published));
+
+        if (preferStable) {
+          const release = sorted.find((v) => v.version_type === 'release');
+          if (release) return release;
+        }
+        return sorted[0];
+      }
+
+      function getPrimaryFile(version) {
+        if (!version || !Array.isArray(version.files) || version.files.length === 0) return null;
+        return version.files.find((f) => f.primary) || version.files[0];
+      }
+
+      async function fetchCompatibleVersion(projectId, projectType, mcVersion, loader, preferStable) {
+        const meta = PROJECT_TYPE_META[projectType] || { needsLoader: true };
+        const params = new URLSearchParams();
+        params.set('game_versions', JSON.stringify([mcVersion]));
+        if (meta.needsLoader) {
+          params.set('loaders', JSON.stringify([loader]));
+        }
+
+        const res = await fetch(`${API_V2}/project/${encodeURIComponent(projectId)}/version?${params.toString()}`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const versions = await res.json();
+        return pickBestVersion(versions, preferStable);
+      }
+
+      async function checkAllCompatibility() {
+        if (state.projects.length === 0 || !state.selectedVersion) return;
+
+        state.isChecking = true;
+        el.checkVersionsBtn.disabled = true;
+        el.checkSpinner.classList.remove('hidden');
+        el.checkBtnText.textContent = 'Prüfe...';
+        el.resultsSection.classList.remove('hidden');
+        el.checkingProgressText.classList.remove('hidden');
+        setApiStatus('Prüfe Kompatibilität...', 'bg-mr-warn animate-pulse');
+
+        const mcVersion = state.selectedVersion;
+        const loader = state.selectedLoader;
+        const preferStable = el.optStable.checked;
+
+        log(`Prüfe ${state.projects.length} Projekte für MC ${mcVersion} (${loader})...`);
+
+        // Initialize all as pending
+        state.compatibility.clear();
+        state.projects.forEach((p) => {
+          state.compatibility.set(p.id, { status: 'pending', version: null, file: null, selected: false });
+        });
+        renderModList();
+
+        let completed = 0;
+        await runWithConcurrency(state.projects, 6, async (project) => {
+          try {
+            const best = await fetchCompatibleVersion(project.id, project.project_type, mcVersion, loader, preferStable);
+            const file = getPrimaryFile(best);
+            if (best && file) {
+              state.compatibility.set(project.id, {
+                status: 'compatible',
+                version: best,
+                file: file,
+                selected: true,
+              });
+            } else {
+              state.compatibility.set(project.id, {
+                status: 'incompatible',
+                version: null,
+                file: null,
+                selected: false,
+              });
+            }
+          } catch (err) {
+            state.compatibility.set(project.id, {
+              status: 'error',
+              version: null,
+              file: null,
+              selected: false,
+            });
+            log(`Fehler bei "${project.title}": ${err.message}`, 'warn');
+          } finally {
+            completed++;
+            el.checkingProgressText.textContent = `Prüfe ${completed} / ${state.projects.length}...`;
+            updateSummaryStats();
+          }
+        });
+
+        state.isChecking = false;
+        el.checkVersionsBtn.disabled = false;
+        el.checkSpinner.classList.add('hidden');
+        el.checkBtnText.textContent = 'Versionen prüfen';
+        el.checkingProgressText.classList.add('hidden');
+        setApiStatus('API bereit', 'bg-mr-green');
+
+        renderModList();
+        const stats = getStats();
+        log(`Prüfung abgeschlossen: ${stats.compatible} kompatibel, ${stats.incompatible} nicht verfügbar.`, 'success');
+      }
+
+      function getStats() {
+        let compatible = 0;
+        let incompatible = 0;
+        let selected = 0;
+        state.compatibility.forEach((entry) => {
+          if (entry.status === 'compatible') {
+            compatible++;
+            if (entry.selected) selected++;
+          } else if (entry.status === 'incompatible' || entry.status === 'error') {
+            incompatible++;
+          }
+        });
+        return { compatible, incompatible, selected };
+      }
+
+      function updateSummaryStats() {
+        const { compatible, incompatible, selected } = getStats();
+        el.statCompatible.textContent = `${compatible} kompatibel`;
+        el.statIncompatible.textContent = `${incompatible} nicht verfügbar`;
+        el.statSelected.textContent = `${selected} ausgewählt`;
+
+        el.downloadZipText.textContent = `Als ZIP herunterladen (${selected})`;
+        el.downloadZipBtn.disabled = selected === 0 || state.isChecking || state.isDownloading;
+
+        el.toggleAllBtn.textContent = selected === compatible && compatible > 0 ? 'Alle abwählen' : 'Alle auswählen';
+      }
+
+      function renderModList() {
+        const filter = (el.modFilterInput.value || '').trim().toLowerCase();
+        el.modList.innerHTML = '';
+
+        // Sort: compatible first, then incompatible
+        const sortedProjects = [...state.projects].sort((a, b) => {
+          const ca = state.compatibility.get(a.id)?.status === 'compatible' ? 0 : 1;
+          const cb = state.compatibility.get(b.id)?.status === 'compatible' ? 0 : 1;
+          if (ca !== cb) return ca - cb;
+          return (a.title || '').localeCompare(b.title || '', 'de');
+        });
+
+        const visible = sortedProjects.filter((p) => {
+          if (!filter) return true;
+          return (p.title || '').toLowerCase().includes(filter) || (p.project_type || '').toLowerCase().includes(filter);
+        });
+
+        if (visible.length === 0) {
+          el.modList.innerHTML = `<div class="p-6 text-center text-sm text-mr-muted bg-mr-input/50 rounded-xl border border-mr-border">Keine passenden Projekte in der Liste.</div>`;
+          updateSummaryStats();
+          return;
+        }
+
+        visible.forEach((project) => {
+          const entry = state.compatibility.get(project.id) || { status: 'pending', selected: false };
+          const meta = PROJECT_TYPE_META[project.project_type] || { label: project.project_type || 'Projekt' };
+
+          const card = document.createElement('div');
+          card.className = `flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 rounded-xl border transition-all ${
+            entry.status === 'compatible'
+              ? 'bg-mr-input/70 border-mr-border hover:border-mr-border/90'
+              : 'bg-mr-input/30 border-mr-border/50 opacity-80'
+          }`;
+
+          // Status badge HTML
+          let statusHtml = '';
+          if (entry.status === 'pending') {
+            statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-mr-card text-mr-muted border border-mr-border">Prüfe...</span>`;
+          } else if (entry.status === 'compatible') {
+            const verNum = entry.version?.version_number || '';
+            const sizeStr = formatBytes(entry.file?.size || 0);
+            const relType = entry.version?.version_type !== 'release' ? ` (${entry.version.version_type})` : '';
+            statusHtml = `
+              <div class="flex flex-wrap items-center gap-1.5 sm:justify-end">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-mr-green/15 text-mr-green border border-mr-green/30">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  Kompatibel
+                </span>
+                <span class="text-xs font-mono text-mr-muted bg-mr-card px-2 py-0.5 rounded-md border border-mr-border" title="Version & Dateigröße">
+                  ${escapeHtml(verNum)}${escapeHtml(relType)} · ${sizeStr}
+                </span>
+              </div>
+            `;
+          } else {
+            statusHtml = `
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-mr-warn/15 text-mr-warn border border-mr-warn/30">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                Nicht verfügbar für diese Version/Loader
+              </span>
+            `;
+          }
+
+          const iconHtml = project.icon_url
+            ? `<img src="${escapeHtml(project.icon_url)}" alt="" class="w-10 h-10 rounded-lg object-cover bg-mr-card border border-mr-border shrink-0" onerror="this.style.display='none'" />`
+            : `<div class="w-10 h-10 rounded-lg bg-mr-card border border-mr-border flex items-center justify-center shrink-0 text-mr-muted text-xs font-bold">${escapeHtml((project.title || '?')[0].toUpperCase())}</div>`;
+
+          card.innerHTML = `
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <input type="checkbox" class="mr-checkbox mod-select-cb" data-id="${escapeHtml(project.id)}" ${entry.selected ? 'checked' : ''} ${entry.status !== 'compatible' ? 'disabled' : ''} />
+              ${iconHtml}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <a href="https://modrinth.com/project/${encodeURIComponent(project.slug || project.id)}" target="_blank" rel="noopener noreferrer" class="font-bold text-sm text-mr-text hover:text-mr-green transition-colors truncate">
+                    ${escapeHtml(project.title)}
+                  </a>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-mr-card text-mr-muted border border-mr-border">
+                    ${escapeHtml(meta.label)}
+                  </span>
+                </div>
+                <p class="text-xs text-mr-muted truncate mt-0.5">${escapeHtml(project.description || '')}</p>
+              </div>
+            </div>
+            <div class="pl-8 sm:pl-0 shrink-0">
+              ${statusHtml}
+            </div>
+          `;
+
+          const cb = card.querySelector('.mod-select-cb');
+          cb.addEventListener('change', (e) => {
+            entry.selected = e.target.checked;
+            updateSummaryStats();
+          });
+
+          el.modList.appendChild(card);
+        });
+
+        updateSummaryStats();
+      }
+
+      // ==========================================
+      // 4. ZIP Generation & Download (with Dependencies)
+      // ==========================================
+      async function downloadSelectedAsZip() {
+        if (state.isDownloading) return;
+
+        const selectedItems = [];
+        const skippedItems = [];
+
+        state.projects.forEach((p) => {
+          const entry = state.compatibility.get(p.id);
+          if (entry && entry.status === 'compatible' && entry.selected) {
+            selectedItems.push({ project: p, version: entry.version, file: entry.file, isDependency: false });
+          } else {
+            skippedItems.push({ project: p, reason: entry?.status === 'compatible' ? 'Manuell abgewählt' : 'Nicht kompatibel' });
+          }
+        });
+
+        if (selectedItems.length === 0) return;
+
+        state.isDownloading = true;
+        el.downloadZipBtn.disabled = true;
+        el.checkVersionsBtn.disabled = true;
+        el.downloadProgressWrap.classList.remove('hidden');
+        setApiStatus('Erstelle ZIP...', 'bg-mr-green animate-pulse');
+
+        const includeDeps = el.optDependencies.checked;
+        const sortFolders = el.optFolders.checked;
+        const preferStable = el.optStable.checked;
+        const mcVersion = state.selectedVersion;
+        const loader = state.selectedLoader;
+
+        try {
+          // Step A: Resolve required dependencies recursively
+          const downloadQueue = [...selectedItems];
+          const seenProjectIds = new Set(selectedItems.map((i) => i.project.id));
+          const addedDeps = [];
+
+          if (includeDeps) {
+            updateProgress(5, 'Prüfe benötigte Dependencies...', '', 0, downloadQueue.length, 0);
+            log('Löse benötigte Dependencies rekursiv auf...');
+
+            const toInspect = [...selectedItems];
+            while (toInspect.length > 0) {
+              const current = toInspect.shift();
+              const deps = Array.isArray(current.version?.dependencies) ? current.version.dependencies : [];
+              const requiredDeps = deps.filter((d) => d.dependency_type === 'required');
+
+              for (const dep of requiredDeps) {
+                let depProjectId = dep.project_id;
+                let depVersionObj = null;
+
+                // If version_id is specified without project_id, fetch version first
+                if (!depProjectId && dep.version_id) {
+                  try {
+                    const vRes = await fetch(`${API_V2}/version/${encodeURIComponent(dep.version_id)}`);
+                    if (vRes.ok) {
+                      depVersionObj = await vRes.json();
+                      depProjectId = depVersionObj.project_id;
+                    }
+                  } catch (_) { /* ignore */ }
+                }
+
+                if (!depProjectId || seenProjectIds.has(depProjectId)) continue;
+                seenProjectIds.add(depProjectId);
+
+                try {
+                  // Fetch project info for name & type
+                  const pRes = await fetch(`${API_V2}/project/${encodeURIComponent(depProjectId)}`);
+                  if (!pRes.ok) continue;
+                  const depProject = await pRes.json();
+
+                  // Find compatible version for selected MC version & loader
+                  const bestDepVer = await fetchCompatibleVersion(depProject.id, depProject.project_type, mcVersion, loader, preferStable) || depVersionObj;
+                  const depFile = getPrimaryFile(bestDepVer);
+
+                  if (bestDepVer && depFile) {
+                    const depItem = { project: depProject, version: bestDepVer, file: depFile, isDependency: true };
+                    downloadQueue.push(depItem);
+                    addedDeps.push(depItem);
+                    toInspect.push(depItem);
+                    log(`Dependency hinzugefügt: ${depProject.title} (${bestDepVer.version_number})`, 'success');
+                  } else {
+                    log(`Dependency "${depProject.title}" konnte nicht für MC ${mcVersion}/${loader} gefunden werden.`, 'warn');
+                  }
+                } catch (err) {
+                  log(`Fehler beim Laden einer Dependency (${depProjectId}): ${err.message}`, 'warn');
+                }
+              }
+            }
+          }
+
+          // Step B: Download files with concurrency = 4
+          const zip = new JSZip();
+          let downloadedCount = 0;
+          let totalBytes = 0;
+          const totalFiles = downloadQueue.length;
+          const failedDownloads = [];
+
+          log(`Starte Download von ${totalFiles} Dateien...`);
+
+          await runWithConcurrency(downloadQueue, 4, async (item) => {
+            const filename = item.file.filename;
+            try {
+              const res = await fetch(item.file.url);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const blob = await res.blob();
+              totalBytes += blob.size;
+
+              const meta = PROJECT_TYPE_META[item.project.project_type] || { folder: 'mods' };
+              const zipPath = sortFolders ? `${meta.folder}/${filename}` : filename;
+              zip.file(zipPath, blob);
+
+              downloadedCount++;
+              const pct = Math.round(10 + (downloadedCount / totalFiles) * 75);
+              updateProgress(pct, 'Lade Dateien herunter...', filename, downloadedCount, totalFiles, totalBytes);
+            } catch (err) {
+              failedDownloads.push({ item, error: err.message });
+              log(`Download fehlgeschlagen für ${filename}: ${err.message}`, 'error');
+            }
+          });
+
+          // Step C: Generate collection-info.txt
+          const infoLines = [
+            `Modrinth Collection Downloader - Zusammenfassung`,
+            `================================================`,
+            `Collection: ${state.collection?.name || 'Unbekannt'} (https://modrinth.com/collection/${state.collection?.id || ''})`,
+            `Minecraft-Version: ${mcVersion}`,
+            `Mod-Loader: ${loader}`,
+            `Erstellt am: ${new Date().toLocaleString('de-DE')}`,
+            ``,
+            `--- Heruntergeladene Projekte (${selectedItems.length}) ---`,
+            ...selectedItems.map((i) => `[OK] ${i.project.title} (${i.version.version_number}) -> ${i.file.filename}`),
+            ``,
+          ];
+
+          if (addedDeps.length > 0) {
+            infoLines.push(`--- Automatisch hinzugefügte Dependencies (${addedDeps.length}) ---`);
+            addedDeps.forEach((i) => {
+              infoLines.push(`[DEP] ${i.project.title} (${i.version.version_number}) -> ${i.file.filename}`);
+            });
+            infoLines.push('');
+          }
+
+          if (skippedItems.length > 0) {
+            infoLines.push(`--- Übersprungene / Nicht kompatible Projekte (${skippedItems.length}) ---`);
+            skippedItems.forEach((s) => {
+              infoLines.push(`[SKIP] ${s.project.title} - ${s.reason}`);
+            });
+            infoLines.push('');
+          }
+
+          if (failedDownloads.length > 0) {
+            infoLines.push(`--- Fehlgeschlagene Downloads (${failedDownloads.length}) ---`);
+            failedDownloads.forEach((f) => {
+              infoLines.push(`[ERR] ${f.item.project.title} (${f.item.file.filename}) - ${f.error}`);
+            });
+          }
+
+          zip.file('collection-info.txt', infoLines.join('\n'));
+
+          // Step D: Build ZIP Blob & trigger download
+          updateProgress(90, 'Packe ZIP-Archiv...', 'Komprimiere Dateien...', downloadedCount, totalFiles, totalBytes);
+          log('Generiere ZIP-Archiv...');
+
+          const zipBlob = await zip.generateAsync({ type: 'blob' }, (metadata) => {
+            const pct = Math.round(90 + (metadata.percent / 100) * 10);
+            updateProgress(pct, 'Packe ZIP-Archiv...', `${Math.round(metadata.percent)}% komprimiert`, downloadedCount, totalFiles, totalBytes);
+          });
+
+          const zipName = `${sanitizeFilename(state.collection?.name)}-${mcVersion}-${loader}.zip`;
+          const downloadUrl = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = downloadUrl;
+          a.download = zipName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
+
+          updateProgress(100, `Fertig! ${zipName} wurde heruntergeladen.`, zipName, downloadedCount, totalFiles, totalBytes);
+          log(`ZIP erfolgreich erstellt: ${zipName} (${formatBytes(zipBlob.size)})`, 'success');
+          setApiStatus('Download abgeschlossen', 'bg-mr-green');
+        } catch (err) {
+          showError('Fehler bei der ZIP-Erstellung', err.message || 'Unbekannter Fehler.');
+          setApiStatus('Fehler', 'bg-mr-danger');
+        } finally {
+          state.isDownloading = false;
+          el.checkVersionsBtn.disabled = false;
+          updateSummaryStats();
+        }
+      }
+
+      function updateProgress(percent, status, fileText, count, total, bytes) {
+        el.progressPercent.textContent = `${percent}%`;
+        el.progressBar.style.width = `${percent}%`;
+        el.progressStatus.textContent = status;
+        el.progressFile.textContent = fileText;
+        el.progressMeta.textContent = `${count} / ${total} Dateien (${(bytes / (1024 * 1024)).toFixed(2)} MB)`;
+      }
+
+      // ==========================================
+      // Event Listeners
+      // ==========================================
+      el.errorClose.addEventListener('click', hideError);
+
+      el.collectionForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        fetchCollection(el.collectionInput.value);
+      });
+
+      el.loadExampleBtn.addEventListener('click', () => {
+        el.collectionInput.value = 'https://modrinth.com/collection/CoXkaZRA';
+        fetchCollection('CoXkaZRA');
+      });
+
+      // Version Dropdown interactions
+      el.mcVersionSearch.addEventListener('focus', () => {
+        renderVersionDropdown('');
+        el.versionDropdownList.classList.remove('hidden');
+      });
+
+      el.mcVersionSearch.addEventListener('input', (e) => {
+        renderVersionDropdown(e.target.value);
+        el.versionDropdownList.classList.remove('hidden');
+      });
+
+      el.versionDropdownToggle.addEventListener('click', () => {
+        const isHidden = el.versionDropdownList.classList.contains('hidden');
+        if (isHidden) {
+          renderVersionDropdown('');
+          el.versionDropdownList.classList.remove('hidden');
+          el.mcVersionSearch.focus();
+        } else {
+          el.versionDropdownList.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!el.versionDropdownContainer.contains(e.target)) {
+          el.versionDropdownList.classList.add('hidden');
+          if (state.selectedVersion) {
+            el.mcVersionSearch.value = state.selectedVersion;
+          }
+        }
+      });
+
+      el.includeSnapshots.addEventListener('change', (e) => {
+        state.includeSnapshots = e.target.checked;
+        renderVersionDropdown(el.mcVersionSearch.value === state.selectedVersion ? '' : el.mcVersionSearch.value);
+      });
+
+      el.optStable.addEventListener('change', () => {
+        if (state.projects.length > 0 && !state.isDownloading) {
+          checkAllCompatibility();
+        }
+      });
+
+      el.checkVersionsBtn.addEventListener('click', () => {
+        checkAllCompatibility();
+      });
+
+      el.toggleAllBtn.addEventListener('click', () => {
+        const { compatible, selected } = getStats();
+        const selectAll = !(selected === compatible && compatible > 0);
+        state.compatibility.forEach((entry) => {
+          if (entry.status === 'compatible') {
+            entry.selected = selectAll;
+          }
+        });
+        renderModList();
+      });
+
+      el.modFilterInput.addEventListener('input', () => {
+        renderModList();
+      });
+
+      el.downloadZipBtn.addEventListener('click', () => {
+        downloadSelectedAsZip();
+      });
+
+      // Collapsible Log
+      el.logToggleBtn.addEventListener('click', () => {
+        const isHidden = el.logPanel.classList.toggle('hidden');
+        el.logChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+
+      el.logClearBtn.addEventListener('click', () => {
+        el.logEntries.innerHTML = '';
+        state.logCount = 0;
+        el.logCountBadge.textContent = '0';
+      });
+
+      // ==========================================
+      // Boot
+      // ==========================================
+      renderLoaderPills();
+      loadGameVersions();
+    })();
+  </script>
+</body>
+</html>
