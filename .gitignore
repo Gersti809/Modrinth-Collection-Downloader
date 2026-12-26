@@ -1,0 +1,15 @@
+# macOS & Windows
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & Temp
+*.log
+.env
+.env.local
