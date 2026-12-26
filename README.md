@@ -1,27 +1,29 @@
 # Modrinth Collection Downloader
 
-Ein leichtgewichtiges Web-Tool im Modrinth-Stil, mit dem sich komplette Modrinth-Collections für eine gewünschte Minecraft-Version und einen Mod-Loader direkt im Browser als ZIP-Datei herunterladen lassen.
+🚀 **[Open the Web App](https://easy-modrinth-collection-downloader.vercel.app/)**
+
+A lightweight, Modrinth-styled web tool that lets you download entire Modrinth collections for your chosen Minecraft version and mod loader directly as a ZIP file in your browser.
 
 ## Features
 
-- **Collection-Import:** Unterstützt komplette Modrinth-Collection-URLs sowie direkte Collection-IDs.
-- **Versions- & Loader-Auswahl:** Filtert alle Projekte nach Minecraft-Version (inkl. optionaler Snapshots) und Loader (Fabric, NeoForge, Forge, Quilt, Paper usw.).
-- **Kompatibilitätsprüfung:** Zeigt vor dem Download an, welche Mods, Resourcepacks und Shader für die gewählte Kombination verfügbar sind.
-- **Automatische Ordnerstruktur:** Sortiert heruntergeladene Dateien in der ZIP-Datei sauber in `mods/`, `resourcepacks/` und `shaderpacks/`.
-- **Dependencies:** Lädt auf Wunsch benötigte Abhängigkeiten direkt mit herunter.
-- **100 % Client-Side:** Kein Backend nötig – alle Anfragen laufen direkt über die öffentliche Modrinth API im Browser.
+- **Collection Import:** Supports full Modrinth collection URLs as well as direct collection IDs.
+- **Version & Loader Selection:** Filters all projects by Minecraft version (including optional snapshots) and loader (Fabric, NeoForge, Forge, Quilt, Paper, etc.).
+- **Compatibility Check:** Shows which mods, resource packs, and shaders are available for your selected combination before downloading.
+- **Automatic Folder Structure:** Cleanly organizes downloaded files inside the ZIP into `mods/`, `resourcepacks/`, and `shaderpacks/`.
+- **Dependencies:** Optionally includes required dependencies automatically.
+- **100% Client-Side:** No backend required — all requests run directly against the public Modrinth API in your browser.
 
-## Nutzung
+## Usage
 
-1. Repository klonen oder direkt über GitHub Pages / Vercel öffnen.
-2. Link oder ID einer öffentlichen Modrinth-Collection einfügen.
-3. Minecraft-Version und Mod-Loader auswählen.
-4. Auf **Download ZIP** klicken.
+1. Open the [Modrinth Collection Downloader](https://easy-modrinth-collection-downloader.vercel.app/) (or clone the repository).
+2. Paste the URL or ID of any public Modrinth collection.
+3. Choose your Minecraft version and mod loader.
+4. Click **Download ZIP**.
 
-## Lokales Ausführen
+## Running Locally
 
-Da das Projekt aus einer einzigen HTML-Datei besteht, reicht es aus, `index.html` direkt im Browser zu öffnen (oder über einen lokalen Server wie VS Code Live Server zu starten).
+Since the entire app lives in a single HTML file, you can simply open `index.html` directly in your browser (or serve it with a local dev server like VS Code Live Server).
 
-## Hinweis
+## Disclaimer
 
-Dieses Projekt steht in keiner offiziellen Verbindung zu Modrinth oder Mojang AB. Alle Projektdaten und Downloads stammen direkt von der öffentlichen [Modrinth API](https://docs.modrinth.com/).
+This project is not affiliated with or endorsed by Modrinth or Mojang AB. All project metadata and files are fetched directly from the public [Modrinth API](https://docs.modrinth.com/).
